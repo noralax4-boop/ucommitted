@@ -272,6 +272,7 @@ footer .note{color:var(--mute)}
 .strip::after{bottom:0}
 .hero{border:0}
 .wall{animation-duration:120s}
+.find{max-width:420px}
 nav{gap:10px}
 @media(min-width:720px){nav{gap:22px}}
 .sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px}
@@ -366,7 +367,7 @@ footer .legal{flex-basis:100%;max-width:none;font-size:12px;line-height:1.5}
   </div></div>
   <div class="strip"><div class="wall" id="wall"></div></div>
   <div class="wrap">
-    <section class="block"><h2>Find your school</h2><div class="schools" id="schools"></div></section>
+    <section class="block"><h2>Find your school</h2><input type="search" class="find" id="find2" placeholder="Search for your college" aria-label="Search for your college" autocomplete="off"><p class="note" id="nofind2" hidden>No match. <a href="#custom">Request it as a custom sticker.</a></p><div class="schools" id="schools"></div></section>
     <section class="block"><h2>The bundles</h2><div class="grid" id="featured"></div></section>
   </div>
 </div>
@@ -375,6 +376,7 @@ footer .legal{flex-basis:100%;max-width:none;font-size:12px;line-height:1.5}
   <section class="block">
     <h2>Shop by college</h2>
     <p>Don't see your school? <a href="#custom">Request it as a custom sticker.</a></p>
+    <input type="search" class="find" id="find" placeholder="Search for your college" aria-label="Search for your college" autocomplete="off"><p class="note" id="nofind" hidden>No match. <a href="#custom">Request it as a custom sticker.</a></p>
     <div class="chips" id="picker" role="group" aria-label="Choose your school"></div>
     <div class="peelhead"><h3>Peel &amp; stick it!</h3>
       <ol class="steps" id="steps" title="Tap a step to see it happen"><li>Flip</li><li>Peel</li><li>Stick</li></ol></div>
@@ -459,8 +461,8 @@ footer .legal{flex-basis:100%;max-width:none;font-size:12px;line-height:1.5}
 /* ===== Edit these ===== */
 const INSTAGRAM="https://www.instagram.com/ucommitted.stickers/";
 const COLLECTIONS=[
- {"id": "intro", "price": 16.99, "name": "The Intro", "items": ["Mascot (small)", "School letter (small)"], "img": "/assets/b6886f94732f.webp"},
- {"id": "minor", "price": 18.99, "name": "The Minor", "items": ["Mascot (small)", "School name (small)"], "img": "/assets/de1d31fac7be.webp"},
+ {"id": "intro", "price": 9.99, "name": "The Intro", "items": ["Mascot (small)", "School letter (small)"], "img": "/assets/b6886f94732f.webp"},
+ {"id": "minor", "price": 11.49, "name": "The Minor", "items": ["Mascot (small)", "School name (small)"], "img": "/assets/de1d31fac7be.webp"},
  {"id": "major", "price": 45.99, "name": "The Major", "items": ["Mascot (large)", "School name (large)"], "img": "/assets/925480ce51ca.webp"},
  {"id": "elective", "name": "The Elective", "items": ["Any stickers you want"], "img": "/assets/8a361eaf97fe.webp"}];
 const COLLEGES=[["Clemson", "CLEM", "#F56600", "Go Tigers!", "#522D80"], ["Syracuse", "CUSE", "#D44500", "Bleed Orange", "#000E54"], ["Penn State", "PSU", "#041E42", "We Are!", "#FFFFFF"], ["Maryland", "UMD", "#E21833", "Go Terps!", "#FFD200"], ["Binghamton", "BING", "#005A43", "Go Bearcats!", "#FFFFFF"], ["Michigan", "MICH", "#00274C", "Go Blue!", "#FFCB05"], ["Florida", "UF", "#0021A5", "Go Gators!", "#FA4616"], ["Texas", "UT", "#BF5700", "Hook ’Em Horns!", "#FFFFFF"], ["Florida State", "FSU", "#782F40", "Go Noles!", "#CEB888"], ["Wisconsin", "WIS", "#C5050C", "Jump Around!", "#FFFFFF"], ["Indiana", "IU", "#990000", "Go Hoosiers!", "#FFFFFF"], ["Miami", "MIAMI", "#005030", "It’s All About the U!", "#F47321"], ["Colorado", "CU", "#000000", "Sko Buffs!", "#CFB87C"], ["Tennessee", "TENN", "#FF8200", "Go Vols!", "#FFFFFF"], ["Tulane", "TU", "#006747", "Roll Wave!", "#418FDE"], ["UCLA", "UCLA", "#2774AE", "Go Bruins!", "#FFD100"], ["USC", "USC", "#990000", "Fight On!", "#FFCC00"], ["North Carolina", "UNC", "#4B9CD3", "Go Heels!", "#FFFFFF"], ["NYU", "NYU", "#57068C", "Go Violets!", "#FFFFFF"], ["Vanderbilt", "VANDY", "#866D4B", "Anchor Down!", "#000000"], ["Alabama", "BAMA", "#9E1B32", "Roll Tide!", "#FFFFFF"], ["ASU", "ASU", "#8C1D40", "Forks Up!", "#FFC627"], ["Wake Forest", "WAKE", "#000000", "Go Deacs!", "#9E7E38"], ["Delaware", "UD", "#00539F", "Go Blue Hens!", "#FFD200"], ["Georgia", "UGA", "#BA0C2F", "Go Dawgs!", "#000000"], ["Boston College", "BC", "#8A100B", "Go Eagles!", "#B29D6C"], ["Tampa", "UTAMPA", "#C8102E", "Go Spartans!", "#000000"], ["Emory", "EMORY", "#012169", "Go Eagles!", "#F2A900"], ["Rutgers", "RU", "#CC0033", "Go Scarlet Knights!", "#FFFFFF"], ["Duke", "DUKE", "#00539B", "Go Duke!", "#FFFFFF"], ["Lehigh", "LEHIGH", "#653818", "Go Lehigh!", "#FFFFFF"]];
@@ -597,7 +599,7 @@ const CHOICES=["Mascot (large)","School name (large)","Mascot (small)","School n
 // single stickers: the five bundle stickers plus a large school letter that is sold on its own
 const SOLOS=[...CHOICES,"School letter (large)"];
 // single-sticker prices by SOLOS index; the rest are still to be announced
-const SOLO_PRICE={0:28.99,1:21.99,2:9.99,3:10.99,4:8.99,5:19.99};
+const SOLO_PRICE={0:28.99,1:21.99,2:5.99,3:6.49,4:5.49,5:19.99};
 function custom(key){
   if(key.startsWith("solo:")){
     const[,abbr,i]=key.split(":"),base=PRODUCTS.find(p=>p.abbr===abbr&&p.col.id==="major");
@@ -620,7 +622,7 @@ let toastT;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,1800)}
 function add(id,n){cart[id]=Math.min(99,(cart[id]||0)+n);save();toast("Added to cart")}
 
-const ORDER_PHONE="516-330-7826",ZELLE="917-414-4014",SHIPPING=2.99;
+const ORDER_PHONE="516-330-7826",ZELLE="917-414-4014",SHIPPING=0;
 function copyBox(box,title,message,viaText,after=""){
   const how=viaText?`It hasn't been sent yet. Copy it, then text it to <strong style="white-space:nowrap">${ORDER_PHONE}</strong>.`:`It hasn't been sent yet. Copy it, then paste it into an Instagram DM to us.`;
   const link=viaText?`<a class="btn ghost" href="sms:${ORDER_PHONE.replace(/-/g,"")}?&body=${encodeURIComponent(message)}">Text ${ORDER_PHONE}</a><a class="btn ghost" target="_blank" rel="noopener" href="${INSTAGRAM}">Or DM on Instagram</a>`:`<a class="btn ghost" target="_blank" rel="noopener" href="${INSTAGRAM}">Open Instagram</a>`;
@@ -643,9 +645,9 @@ function drawCart(){
     less.onclick=()=>set(q-1);more.onclick=()=>set(q+1);row.querySelector(".x").onclick=()=>set(0);
     body.append(row)});
   const sum=ids.reduce((t,id)=>t+(byId[id].col.price||0)*cart[id],0),tba=ids.some(id=>byId[id].col.price==null);
-  body.append(el(`<div class="total"><span>Subtotal</span><span>${money(sum)}</span></div>`),el(`<div class="total ship-line"><span>Shipping</span><span>${money(SHIPPING)}</span></div>`),el(`<div class="total grand"><span>Total</span><span>${money(sum+SHIPPING)}${tba?" +":""}</span></div>`),el(`<p class="note">${tba?"Items marked TBA are priced by us: we&rsquo;ll text you the final total before you pay. ":""}You&rsquo;ll send your order first, then pay by Zelle. Not a toy: small parts, keep away from children under 3. By ordering you agree to our <a href="/terms" target="_blank" rel="noopener">Terms of Sale</a>.</p>`));
+  body.append(el(`<div class="total grand"><span>Total</span><span>${money(sum+SHIPPING)}${tba?" +":""}</span></div>`),el(`<p class="note">${tba?"Items marked TBA are priced by us: we&rsquo;ll text you the final total before you pay. ":""}You&rsquo;ll send your order first, then pay by Zelle. Not a toy: small parts, keep away from children under 3. By ordering you agree to our <a href="/terms" target="_blank" rel="noopener">Terms of Sale</a>.</p>`));
   const go=el(`<button class="btn">Check out</button>`),out=el(`<div class="out" hidden></div>`);
-  const order="Hi UCommitted! I'd like to order:\n"+ids.map(id=>`${cart[id]} x ${byId[id].name}${byId[id].col.id==="elective"?" ("+byId[id].col.items.join(", ")+")":""}${byId[id].col.price!=null?" - "+money(byId[id].col.price*cart[id]):" - price TBA"}`).join("\n")+`\nSubtotal: ${money(sum)}\nShipping: ${money(SHIPPING)}\nTotal: ${money(sum+SHIPPING)}${tba?" + items priced by you":""}`;
+  const order="Hi UCommitted! I'd like to order:\n"+ids.map(id=>`${cart[id]} x ${byId[id].name}${byId[id].col.id==="elective"?" ("+byId[id].col.items.join(", ")+")":""}${byId[id].col.price!=null?" - "+money(byId[id].col.price*cart[id]):" - price TBA"}`).join("\n")+`\nTotal: ${money(sum+SHIPPING)}${tba?" + items priced by you":""}`;
   // Step 1: shipping details. Step 2: the order message, now with the address in it.
   const oid="UC-"+Math.random().toString(36).slice(2,7).toUpperCase();
   const askShip=()=>{
@@ -790,8 +792,8 @@ let sayLoad;
 /* Shop */
 let school=COLLEGES[0][0];
 function drawShop(){
-  const g=el(`<div class="group"><div class="grid"></div></div>`);
-  PRODUCTS.filter(p=>p.school===school).forEach(p=>g.firstChild.append(card(p)));
+  const g=el(`<div class="group solos"><h3>${school} bundles</h3><div class="grid"></div></div>`);
+  PRODUCTS.filter(p=>p.school===school).forEach(p=>g.lastChild.append(card(p)));
   const solo=el(`<div class="group solos"><h3>${school} stickers, one at a time</h3><div class="grid"></div></div>`);
   [0,1,5,2,3,4].forEach(i=>{
     const name=SOLOS[i],key="solo:"+COLLEGES.find(c=>c[0]===school)[1]+":"+i;custom(key);const p=byId[key];
@@ -799,14 +801,23 @@ function drawShop(){
     c.querySelector(".pic").append(soloArt(p));
     c.querySelector(".btn").onclick=()=>add(key,1);
     solo.lastChild.append(c)});
-  $("#results").replaceChildren(g,solo);
+  $("#results").replaceChildren(solo,g);
   const row=COLLEGES.find(c=>c[0]===school);
   const shop=$("#results").parentNode;shop.style.setProperty("--c",ink(row[2]));shop.style.setProperty("--c2",row[4]);
   $("#cheerSchool").textContent=school;$("#cheerSchool").style.setProperty("--n",school.length);
   sayLoad(COLLEGES.indexOf(row));
   $("#picker").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===school));
 }
-COLLEGES.slice().sort((x,y)=>x[0].localeCompare(y[0])).forEach(([name])=>{const b=el(`<button class="chip">${name}</button>`);b.onclick=()=>{school=name;drawShop()};$("#picker").append(b)});
+/* College search: filters the school buttons by name or abbreviation; Enter picks the first match */
+function search(input,box,none){
+  const go=()=>{const q=input.value.trim().toLowerCase();let any=0;
+    box.querySelectorAll("button").forEach(b=>{const hit=!q||b.dataset.k.includes(q);b.hidden=!hit;any+=hit});none.hidden=!!any};
+  input.oninput=go;
+  input.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const b=[...box.querySelectorAll("button")].find(b=>!b.hidden);if(b)b.click()}};
+}
+search($("#find"),$("#picker"),$("#nofind"));
+search($("#find2"),$("#schools"),$("#nofind2"));
+COLLEGES.slice().sort((x,y)=>x[0].localeCompare(y[0])).forEach(([name,abbr])=>{const b=el(`<button class="chip">${name}</button>`);b.dataset.k=(name+" "+abbr).toLowerCase();b.onclick=()=>{school=name;drawShop()};$("#picker").append(b)});
 
 /* Custom request */
 $("#f-col").innerHTML=COLLECTIONS.map(c=>`<option>${c.name}</option>`).join("")+"<option>Not sure yet</option>";
@@ -857,7 +868,7 @@ function drawSizes(){
 function boot(){
   drawSizes();
   for(let r=0;r<2;r++)COLLEGES.forEach(([name])=>{const src=PHOTOS[name]&&PHOTOS[name][0];if(!src)return;const im=new Image();im.decoding="async";im.src=src.replace("/assets/","/assets/t/");im.alt=r?"":name+" mascot";$("#wall").append(im)});
-  COLLEGES.slice().sort((x,y)=>x[0].localeCompare(y[0])).forEach(([name,,color])=>{const b=el(`<button class="school">${name}</button>`);b.onclick=()=>{school=name;drawShop();location.hash="shop"};b.style.setProperty("--c",ink(color));$("#schools").append(b)});
+  COLLEGES.slice().sort((x,y)=>x[0].localeCompare(y[0])).forEach(([name,abbr,color])=>{const b=el(`<button class="school">${name}</button>`);b.dataset.k=(name+" "+abbr).toLowerCase();b.onclick=()=>{school=name;drawShop();location.hash="shop"};b.style.setProperty("--c",ink(color));$("#schools").append(b)});
   COLLECTIONS.forEach(c=>{const n=el(`<article class="card"><div class="pic"></div><div class="name">${c.name}</div><div class="meta"><span>${c.id==="elective"?"Your choice":"2 stickers"}</span><span class="price">${priceOf(c)}</span></div><ul class="items">${c.items.map(i=>`<li>${i}</li>`).join("")}</ul><a class="btn ghost small" href="#shop">Choose school</a></article>`);n.firstChild.append(picture({col:c}));$("#featured").append(n)});
   drawShop();save();
   if(document.fonts)document.fonts.load("120px Graduate").then(drawShop,()=>{});
