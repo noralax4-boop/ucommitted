@@ -37,10 +37,18 @@ A checklist for keeping ucommitted.shop fast, safe and easy to find. Items marke
 - **Use descriptive alt text** on every product photo, such as "Syracuse Otto bedazzled sticker", for accessibility and image search.
 - **Link from Instagram.** Put ucommitted.shop in your Instagram bio.
 
+## Legal (added December 2026)
+
+- ✅ **Privacy Policy** (`/privacy`) and **Terms of Sale** (`/terms`, covering shipping, returns, refunds and the 30-day shipping rule) are linked in the footer and the cart. Review them, and update them if anything about how you take orders or payment changes.
+- ✅ **Not-affiliated notice** in the footer and terms.
+- ✅ **Choking-hazard notice** on the Sizes page, in the cart and in the terms. Put the same warning on package labels: "WARNING: CHOKING HAZARD. Small parts. Not for children under 3. Not a toy."
+- **College logos need a license.** Most products copy official university logos and mascots. A disclaimer does not make that allowed. Talk to an IP lawyer, and look at CLC (clc.com) or individual schools' crafter licenses, or switch to original designs.
+- **Payments:** Zelle to a personal number has no buyer protection. Move to Square, Stripe or Shopify when you can.
+- **Business basics:** register a DBA or LLC, get a sales tax permit for your state, and keep a separate business bank account.
+
 ## Reliability and trust
 
-- ✅ **Security headers** are set in `vercel.json`. They stop other sites from framing yours and tell browsers to always use HTTPS.
+- ✅ **Security headers** are set in `vercel.json`. They stop other sites from framing yours, tell browsers to always use HTTPS, and block any script except the site's own (Content-Security-Policy).
+- **After editing the page's script, run `python3 scripts/update-csp.py` before deploying.** The security policy only allows the exact current script; if you skip this, the site's buttons stop working.
 - **Turn on Vercel Web Analytics** (Project → Analytics) to see visitors without cookie banners.
-- **Use a real checkout before taking money.** Use Stripe, Shopify or Square rather than collecting payment details yourself.
-- **Add a privacy policy and contact page** once you take orders. Payment providers and customers expect them.
 - **Check the site on a real phone** after each change. Most visitors will be on mobile.

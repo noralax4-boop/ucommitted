@@ -327,6 +327,9 @@ nav{gap:10px}
 .group.solos{margin-top:8px}
 .thumb .solotile span{font-size:7px;border-width:2px}
 .thumb .solotile img{width:96%!important}
+[hidden]{display:none!important}
+footer .legal{flex-basis:100%;max-width:none;font-size:12px;line-height:1.5}
+.pay-next{border-top:1px solid var(--line);padding-top:12px}
 </style>
 </head>
 <body>
@@ -394,6 +397,7 @@ nav{gap:10px}
   <section class="block">
     <h2>Sticker sizes</h2>
     <p class="sizewarn">&#9888;&#65039; Exact size TBA, depending on design complexity. Final size will be confirmed with you before production. &#9888;&#65039;</p>
+    <p class="note"><strong>Not a toy.</strong> Rhinestones can come loose and are a choking hazard. Keep away from children under 3 and pets. Every sticker is handmade, so stone placement and size vary a little from the photos.</p>
     <p class="note"><strong>Note:</strong> these pictures are an example using Syracuse. Every school's stickers come in these same types and sizes.</p>
     <div class="sizes" id="sizes"></div>
     <p class="note">Pictures show large next to small. They aren't actual size.</p>
@@ -406,10 +410,10 @@ nav{gap:10px}
     <h2>Custom sticker request</h2>
     <p>Tell us your school and the look you want. We'll reply with a price and timing before you pay anything.</p>
     <form id="form" novalidate>
-      <div class="two"><label>Your name<input id="f-name" required></label><label>Instagram handle<input id="f-ig" placeholder="@yourhandle" required></label></div>
-      <div class="two"><label>College<input id="f-school" required></label><label>Letters or words<input id="f-text" maxlength="24" placeholder="e.g. initials, class of 2031" required></label></div>
-      <div class="two"><label>Bundle<select id="f-col"></select></label><label>Quantity<input id="f-qty" type="number" min="1" value="1"></label></div>
-      <label>Colors and details<textarea id="f-notes" rows="3" placeholder="Stone colors, bows, hearts, deadline"></textarea></label>
+      <div class="two"><label>Your name<input id="f-name" maxlength="60" autocomplete="name" required></label><label>Instagram handle<input id="f-ig" maxlength="40" placeholder="@yourhandle" required></label></div>
+      <div class="two"><label>College<input id="f-school" maxlength="60" required></label><label>Letters or words<input id="f-text" maxlength="24" placeholder="e.g. initials, class of 2031" required></label></div>
+      <div class="two"><label>Bundle<select id="f-col"></select></label><label>Quantity<input id="f-qty" type="number" min="1" max="99" step="1" value="1"></label></div>
+      <label>Colors and details<textarea id="f-notes" rows="3" maxlength="500" placeholder="Stone colors, bows, hearts, deadline"></textarea></label>
       <div class="err" id="formErr" role="alert" hidden></div>
       <button class="btn" type="submit">Create my request</button>
     </form>
@@ -432,7 +436,7 @@ nav{gap:10px}
     <p>We create custom school themed stickers featuring mascots, school names, logos, and more. Our goal is to give students, alumni, and fans a fun way to represent their schools.</p>
     <h3>How They&rsquo;re Made</h3>
     <div class="aboutrow">
-      <figure class="aboutvid"><video autoplay muted loop playsinline controls preload="metadata" aria-label="Time lapse of Nora bedazzling a sticker by hand" src="/assets/cbfe57b41f5f.mp4"></video></figure>
+      <figure class="aboutvid"><video muted loop playsinline controls preload="none" aria-label="Time lapse of Nora bedazzling a sticker by hand" data-src="/assets/cbfe57b41f5f.mp4"></video></figure>
       <div class="aboutwords"><p>Every sticker is handmade by me. Each individual jewel is carefully placed by hand, one at a time, to create the finished design. Because of this process, every sticker takes time, attention, and a lot of detail to complete.</p></div>
     </div>
     <p>Thank you for visiting and supporting my brand!</p>
@@ -444,7 +448,7 @@ nav{gap:10px}
 <footer><div class="wrap">
   <span class="logo"><img data-logo alt="UCommitted" src="/assets/0c83c2affa75.webp" loading="lazy" decoding="async"></span>
   <span class="ask"><span>Any questions?</span><a data-ig target="_blank" rel="noopener">Instagram @ucommitted.stickers</a></span>
-  <span class="note">Preview site.</span>
+  <p class="note legal">UCommitted is an independent small business and is not affiliated with, sponsored by, or endorsed by any college or university. School names, logos, mascots and slogans are trademarks of their respective owners. &copy; 2026 UCommitted &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms of Sale</a></p>
 </div></footer>
 
 <dialog id="cart" aria-label="Shopping cart"><div class="sheet" id="cartBody"></div></dialog>
@@ -463,9 +467,13 @@ const COLLEGES=[["Clemson", "CLEM", "#F56600", "Go Tigers!", "#522D80"], ["Syrac
 /* ====================== */
 
 const $=s=>document.querySelector(s);
+function ink(hex){let c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  const L=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+  while(1.05/(L(c)+.05)<4.5)c=c.map(x=>Math.floor(x*.9));
+  return "#"+c.map(x=>x.toString(16).padStart(2,"0")).join("")}
 const money=n=>"$"+n.toFixed(2),priceOf=c=>c.price!=null?money(c.price):"Price TBA";
 const PRODUCTS=COLLEGES.flatMap(([school,abbr])=>COLLECTIONS.map(c=>({id:abbr+"-"+c.id,school,abbr,col:c,name:school+" · "+c.name})));
-const byId=Object.fromEntries(PRODUCTS.map(p=>[p.id,p]));
+const byId=Object.assign(Object.create(null),Object.fromEntries(PRODUCTS.map(p=>[p.id,p])));
 
 // Shop and cart bags: bag in one school colour, stickers in the other
 const tints={};
@@ -553,7 +561,7 @@ function soloArt(p){
   const photo=PHOTOS[p.school]&&PHOTOS[p.school][k];
   if(photo){const im=new Image();im.loading="lazy";im.decoding="async";im.src=photo;im.alt=p.school+" "+p.col.name+" sticker";im.style.width=k===1?"88%":k===3?"52%":[0,5].includes(k)?"94%":"44%";im.style.borderRadius="6px";tile.append(im)}
   else if(k===1||k===3){const im=new Image();im.loading="lazy";im.decoding="async";im.src=NAMES[n][0];im.alt=p.school+" "+p.col.name+" sticker";im.style.width=k===1?"88%":"52%";tile.append(im)}
-  else{const t=document.createElement("span");t.className=k>=4?"letter":"mascot";t.style.setProperty("--c",row[2]);
+  else{const t=document.createElement("span");t.className=k>=4?"letter":"mascot";t.style.setProperty("--c",ink(row[2]));
     t.textContent=k>=4?row[0].slice(0,1).toUpperCase():"Mascot";if(k===0||k===5)t.classList.add("big");tile.append(t)}
   return tile;
 }
@@ -604,17 +612,17 @@ function custom(key){
 
 /* Cart */
 let cart={};
-try{const s=JSON.parse(localStorage.getItem("uc-cart")||"{}");for(const k in s)if((k.includes("-elective")?k.includes("|"):true)&&custom(k)&&s[k]>0)cart[k]=s[k]}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("uc-cart")||"{}");for(const k of Object.keys(s))if((k.includes("-elective")?/^[A-Z]+-elective\|\d{1,2}(,\d{1,2}){4}$/.test(k):true)&&custom(k)&&Number.isInteger(s[k])&&s[k]>0&&s[k]<100)cart[k]=s[k]}catch(e){}
 function save(){try{localStorage.setItem("uc-cart",JSON.stringify(cart))}catch(e){}$("#count").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 let toastT;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,1800)}
-function add(id,n){cart[id]=(cart[id]||0)+n;save();toast("Added to cart")}
+function add(id,n){cart[id]=Math.min(99,(cart[id]||0)+n);save();toast("Added to cart")}
 
 const ORDER_PHONE="516-330-7826",ZELLE="917-414-4014",SHIPPING=2.99;
-function copyBox(box,title,message,viaText){
+function copyBox(box,title,message,viaText,after=""){
   const how=viaText?`It hasn't been sent yet. Copy it, then text it to <strong style="white-space:nowrap">${ORDER_PHONE}</strong>.`:`It hasn't been sent yet. Copy it, then paste it into an Instagram DM to us.`;
-  const link=viaText?`<a class="btn ghost" href="sms:${ORDER_PHONE.replace(/-/g,"")}">Text ${ORDER_PHONE}</a>`:`<a class="btn ghost" target="_blank" rel="noopener" href="${INSTAGRAM}">Open Instagram</a>`;
-  box.innerHTML=`<h3>${title}</h3><p>${how}</p><textarea readonly aria-label="Message to copy"></textarea><div class="row"><button type="button" class="btn">Copy message</button>${link}</div>`;
+  const link=viaText?`<a class="btn ghost" href="sms:${ORDER_PHONE.replace(/-/g,"")}?&body=${encodeURIComponent(message)}">Text ${ORDER_PHONE}</a><a class="btn ghost" target="_blank" rel="noopener" href="${INSTAGRAM}">Or DM on Instagram</a>`:`<a class="btn ghost" target="_blank" rel="noopener" href="${INSTAGRAM}">Open Instagram</a>`;
+  box.innerHTML=`<h3>${title}</h3><p>${how}</p><textarea readonly aria-label="Message to copy"></textarea><div class="row"><button type="button" class="btn">Copy message</button>${link}</div>${after}`;
   const ta=box.querySelector("textarea"),b=box.querySelector("button");ta.value=message;
   b.onclick=()=>{const manual=()=>{ta.select();b.textContent="Selected, now copy"};
     try{navigator.clipboard.writeText(message).then(()=>b.textContent="Copied",manual)}catch(e){manual()}};
@@ -629,19 +637,20 @@ function drawCart(){
     const row=el(`<div class="line"><div class="thumb"></div><div><strong>${p.school}</strong><div class="note">${p.col.name}${p.col.id==="elective"?": "+p.col.items.join(", "):""}</div><div class="qty"><button aria-label="One fewer">−</button><span>${q}</span><button aria-label="One more">+</button></div></div><div style="text-align:right"><div class="price">${p.col.price!=null?money(p.col.price*q):"TBA"}</div><button class="x">Remove</button></div></div>`);
     row.querySelector(".thumb").append(picture(p));
     const [less,more]=row.querySelectorAll(".qty button");
-    const set=n=>{if(n>0)cart[id]=n;else delete cart[id];save();drawCart()};
+    const set=n=>{if(n>0)cart[id]=Math.min(99,n);else delete cart[id];save();drawCart()};
     less.onclick=()=>set(q-1);more.onclick=()=>set(q+1);row.querySelector(".x").onclick=()=>set(0);
     body.append(row)});
   const sum=ids.reduce((t,id)=>t+(byId[id].col.price||0)*cart[id],0),tba=ids.some(id=>byId[id].col.price==null);
-  body.append(el(`<div class="total"><span>Subtotal</span><span>${money(sum)}</span></div>`),el(`<div class="total ship-line"><span>Shipping</span><span>${money(SHIPPING)}</span></div>`),el(`<div class="total grand"><span>Total</span><span>${money(sum+SHIPPING)}${tba?" +":""}</span></div>`),el(`<p class="note">${tba?"Items marked TBA are priced by us before you pay. ":""}Pay by Zelle to 917-414-4014 before you send your order.</p>`));
+  body.append(el(`<div class="total"><span>Subtotal</span><span>${money(sum)}</span></div>`),el(`<div class="total ship-line"><span>Shipping</span><span>${money(SHIPPING)}</span></div>`),el(`<div class="total grand"><span>Total</span><span>${money(sum+SHIPPING)}${tba?" +":""}</span></div>`),el(`<p class="note">${tba?"Items marked TBA are priced by us: we&rsquo;ll text you the final total before you pay. ":""}You&rsquo;ll send your order first, then pay by Zelle. Not a toy: small parts, keep away from children under 3. By ordering you agree to our <a href="/terms" target="_blank" rel="noopener">Terms of Sale</a>.</p>`));
   const go=el(`<button class="btn">Check out</button>`),out=el(`<div class="out" hidden></div>`);
   const order="Hi UCommitted! I'd like to order:\n"+ids.map(id=>`${cart[id]} x ${byId[id].name}${byId[id].col.id==="elective"?" ("+byId[id].col.items.join(", ")+")":""}${byId[id].col.price!=null?" - "+money(byId[id].col.price*cart[id]):" - price TBA"}`).join("\n")+`\nSubtotal: ${money(sum)}\nShipping: ${money(SHIPPING)}\nTotal: ${money(sum+SHIPPING)}${tba?" + items priced by you":""}`;
   // Step 1: shipping details. Step 2: the order message, now with the address in it.
+  const oid="UC-"+Math.random().toString(36).slice(2,7).toUpperCase();
   const askShip=()=>{
     const f=el(`<form class="ship" novalidate><h3>Shipping info</h3>
-      <label>Full name<input id="s-name" autocomplete="name" required></label>
+      <label>Full name<input id="s-name" maxlength="80" autocomplete="name" required></label>
       <div class="two"><label>Phone<input id="s-phone" type="tel" autocomplete="tel" placeholder="516-555-0123" required></label><label>Email<input id="s-email" type="email" autocomplete="email" placeholder="you@school.edu" required></label></div>
-      <label>Street address<input id="s-street" autocomplete="address-line1" required></label>
+      <label>Street address<input id="s-street" maxlength="120" autocomplete="address-line1" required></label>
       <label>Apt, suite, dorm (optional)<input id="s-apt" autocomplete="address-line2"></label>
       <div class="two"><label>City<input id="s-city" autocomplete="address-level2" required></label><label>State<input id="s-state" maxlength="2" autocomplete="address-level1" placeholder="NY" required></label></div>
       <label>ZIP code<input id="s-zip" inputmode="numeric" maxlength="10" autocomplete="postal-code" required></label>
@@ -651,19 +660,16 @@ function drawCart(){
       const v=id=>f.querySelector("#s-"+id).value.trim(),err=f.querySelector(".err");
       const need=[["name","your name"],["phone","a phone number"],["email","an email"],["street","your street address"],["city","your city"],["state","your state"],["zip","your ZIP code"]].filter(([id])=>!v(id));
       if(need.length){err.textContent="Add "+need.map(n=>n[1]).join(", ")+" to continue.";err.hidden=false;f.querySelector("#s-"+need[0][0]).focus();return}
+      if(v("phone").replace(/\D/g,"").length<10){err.textContent="Add a phone number with area code.";err.hidden=false;f.querySelector("#s-phone").focus();return}
       if(!/^\S+@\S+\.\S+$/.test(v("email"))){err.textContent="That email doesn't look right.";err.hidden=false;f.querySelector("#s-email").focus();return}
       if(!/^[A-Za-z]{2}$/.test(v("state"))||!/^\d{5}(-\d{4})?$/.test(v("zip"))){err.textContent="Use a 2-letter state and a 5-digit ZIP code.";err.hidden=false;return}
-      const ship=`\n\nShip to:\n${v("name")}\n${v("street")}${v("apt")?", "+v("apt"):""}\n${v("city")}, ${v("state").toUpperCase()} ${v("zip")}\nPhone: ${v("phone")}\nEmail: ${v("email")}\n\nPayment: sent by Zelle to ${ZELLE} (${money(sum+SHIPPING)}${tba?" + TBA items":""})`;
-      f.hidden=true;copyBox(out,"Your order is ready to send",order+ship,true);out.hidden=false;out.scrollIntoView({block:"nearest"})};
+      const ship=`\n\nShip to:\n${v("name")}\n${v("street")}${v("apt")?", "+v("apt"):""}\n${v("city")}, ${v("state").toUpperCase()} ${v("zip")}\nPhone: ${v("phone")}\nEmail: ${v("email")}\n\n${tba?"Payment: not sent yet. Please text me the final total.":`Payment: I'll Zelle ${money(sum+SHIPPING)} to ${ZELLE} with memo ${oid}`}`;
+      const after=tba?`<p class="pay-next"><strong>Don&rsquo;t pay yet.</strong> Some items are priced by us. After you send your order we&rsquo;ll text you the final total, and you pay only once you agree to it.</p>`
+        :`<p class="pay-next"><strong>Then pay:</strong> after you send your order, Zelle <strong>${money(sum+SHIPPING)}</strong> to <strong style="white-space:nowrap">${ZELLE}</strong> and put <strong style="white-space:nowrap">${oid}</strong> in the memo so we can match it to your order.</p>`;
+      err.hidden=true;f.querySelector("button[type=submit]").disabled=true;
+      f.hidden=true;copyBox(out,"Your order is ready to send","Order "+oid+"\n"+order+ship,true,after);out.hidden=false;out.scrollIntoView({block:"nearest"})};
     body.insertBefore(f,out);f.querySelector("#s-name").focus()};
-  // Step 0: pay by Zelle first, then shipping details.
-  go.onclick=()=>{
-    const totalTxt=money(sum+SHIPPING)+(tba?" +":"");
-    const pay=el(`<div class="out pay"><h3>Pay with Zelle first</h3><p>Before you continue, please Zelle <strong>${totalTxt}</strong> to <strong style="white-space:nowrap">${ZELLE}</strong>. Put your name in the Zelle memo so we can match it to your order.</p><label style="display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;margin:12px 0;text-transform:none;letter-spacing:0;font-size:15px"><input type="checkbox" id="paid" style="width:20px;height:20px;flex:none;margin:0"><span style="flex:none">I&rsquo;ve sent the Zelle payment</span></label><button class="btn" type="button" disabled>Continue</button></div>`);
-    const chk=pay.querySelector("#paid"),nx=pay.querySelector("button");
-    chk.onchange=()=>nx.disabled=!chk.checked;
-    nx.onclick=()=>{pay.hidden=true;askShip()};
-    go.hidden=true;go.style.display="none";body.insertBefore(pay,out);pay.scrollIntoView({block:"nearest"})};
+  go.onclick=()=>{go.hidden=true;askShip()};
   body.append(go,out);
 }
 $("#openCart").onclick=()=>{drawCart();$("#cart").showModal()};
@@ -793,7 +799,7 @@ function drawShop(){
     solo.lastChild.append(c)});
   $("#results").replaceChildren(g,solo);
   const row=COLLEGES.find(c=>c[0]===school);
-  const shop=$("#results").parentNode;shop.style.setProperty("--c",row[2]);shop.style.setProperty("--c2",row[4]);
+  const shop=$("#results").parentNode;shop.style.setProperty("--c",ink(row[2]));shop.style.setProperty("--c2",row[4]);
   $("#cheerSchool").textContent=school;$("#cheerSchool").style.setProperty("--n",school.length);
   sayLoad(COLLEGES.indexOf(row));
   $("#picker").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===school));
@@ -807,9 +813,11 @@ $("#form").onsubmit=e=>{
   const v=id=>$("#f-"+id).value.trim(),err=$("#formErr");
   const missing=[["name","your name"],["ig","your Instagram handle"],["school","the college"],["text","the letters or words"]].filter(([id])=>!v(id));
   if(missing.length){err.textContent="Add "+missing.map(m=>m[1]).join(", ")+" to continue.";err.hidden=false;$("#f-"+missing[0][0]).focus();return}
+  const q=Number(v("qty")||1);
+  if(!Number.isInteger(q)||q<1||q>99){err.textContent="Quantity must be a whole number from 1 to 99.";err.hidden=false;$("#f-qty").focus();return}
   err.hidden=true;
   const out=$("#reqOut");
-  copyBox(out,"Your request is ready",`Custom sticker request\nName: ${v("name")}\nInstagram: ${v("ig")}\nCollege: ${v("school")}\nText: ${v("text")}\nCollection: ${v("col")}\nQuantity: ${v("qty")||1}\nDetails: ${v("notes")||"none"}`);
+  copyBox(out,"Your request is ready",`Custom sticker request\nName: ${v("name")}\nInstagram: ${v("ig")}\nCollege: ${v("school")}\nText: ${v("text")}\nBundle: ${v("col")}\nQuantity: ${q}\nDetails: ${v("notes")||"none"}`);
   out.hidden=false;out.scrollIntoView({block:"nearest"});
 };
 
@@ -818,6 +826,9 @@ function route(){
   const v=["shop","stickers","custom","about"].includes(location.hash.slice(1))?location.hash.slice(1):"home";
   document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
   document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  if(v==="about"){const vid=document.querySelector(".aboutvid video");
+    if(vid&&!vid.getAttribute("src")){vid.preload="metadata";vid.src=vid.dataset.src;
+      if(!matchMedia("(prefers-reduced-motion: reduce)").matches)vid.play().catch(()=>{})}}
   scrollTo(0,0);
 }
 addEventListener("hashchange",route);
@@ -843,8 +854,8 @@ function drawSizes(){
 }
 function boot(){
   drawSizes();
-  for(let r=0;r<2;r++)COLLEGES.forEach(([name])=>{const src=PHOTOS[name]&&PHOTOS[name][0];if(!src)return;const im=new Image();im.decoding="async";im.src=src;im.alt=r?"":name+" mascot";$("#wall").append(im)});
-  COLLEGES.slice().sort((x,y)=>x[0].localeCompare(y[0])).forEach(([name,,color])=>{const b=el(`<button class="school">${name}</button>`);b.onclick=()=>{school=name;drawShop();location.hash="shop"};b.style.setProperty("--c",color);$("#schools").append(b)});
+  for(let r=0;r<2;r++)COLLEGES.forEach(([name])=>{const src=PHOTOS[name]&&PHOTOS[name][0];if(!src)return;const im=new Image();im.decoding="async";im.src=src.replace("/assets/","/assets/t/");im.alt=r?"":name+" mascot";$("#wall").append(im)});
+  COLLEGES.slice().sort((x,y)=>x[0].localeCompare(y[0])).forEach(([name,,color])=>{const b=el(`<button class="school">${name}</button>`);b.onclick=()=>{school=name;drawShop();location.hash="shop"};b.style.setProperty("--c",ink(color));$("#schools").append(b)});
   COLLECTIONS.forEach(c=>{const n=el(`<article class="card"><div class="pic"></div><div class="name">${c.name}</div><div class="meta"><span>${c.id==="elective"?"Your choice":"2 stickers"}</span><span class="price">${priceOf(c)}</span></div><ul class="items">${c.items.map(i=>`<li>${i}</li>`).join("")}</ul><a class="btn ghost small" href="#shop">Choose school</a></article>`);n.firstChild.append(picture({col:c}));$("#featured").append(n)});
   drawShop();save();
   if(document.fonts)document.fonts.load("120px Graduate").then(drawShop,()=>{});
