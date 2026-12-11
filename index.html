@@ -622,7 +622,7 @@ let toastT;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,1800)}
 function add(id,n){cart[id]=Math.min(99,(cart[id]||0)+n);save();toast("Added to cart")}
 
-const ORDER_PHONE="516-330-7826",ZELLE="917-414-4014",SHIPPING=0;
+const ORDER_PHONE="516-330-7826",ZELLE="917-414-4014",SHIPPING=2.99;
 function copyBox(box,title,message,viaText,after=""){
   const how=viaText?`It hasn't been sent yet. Copy it, then text it to <strong style="white-space:nowrap">${ORDER_PHONE}</strong>.`:`It hasn't been sent yet. Copy it, then paste it into an Instagram DM to us.`;
   const link=viaText?`<a class="btn ghost" href="sms:${ORDER_PHONE.replace(/-/g,"")}?&body=${encodeURIComponent(message)}">Text ${ORDER_PHONE}</a><a class="btn ghost" target="_blank" rel="noopener" href="${INSTAGRAM}">Or DM on Instagram</a>`:`<a class="btn ghost" target="_blank" rel="noopener" href="${INSTAGRAM}">Open Instagram</a>`;
@@ -645,9 +645,9 @@ function drawCart(){
     less.onclick=()=>set(q-1);more.onclick=()=>set(q+1);row.querySelector(".x").onclick=()=>set(0);
     body.append(row)});
   const sum=ids.reduce((t,id)=>t+(byId[id].col.price||0)*cart[id],0),tba=ids.some(id=>byId[id].col.price==null);
-  body.append(el(`<div class="total grand"><span>Total</span><span>${money(sum+SHIPPING)}${tba?" +":""}</span></div>`),el(`<p class="note">${tba?"Items marked TBA are priced by us: we&rsquo;ll text you the final total before you pay. ":""}You&rsquo;ll send your order first, then pay by Zelle. Not a toy: small parts, keep away from children under 3. By ordering you agree to our <a href="/terms" target="_blank" rel="noopener">Terms of Sale</a>.</p>`));
+  body.append(el(`<div class="total"><span>Subtotal</span><span>${money(sum)}</span></div>`),el(`<div class="total ship-line"><span>Shipping</span><span>${money(SHIPPING)}</span></div>`),el(`<div class="total grand"><span>Total</span><span>${money(sum+SHIPPING)}${tba?" +":""}</span></div>`),el(`<p class="note">${tba?"Items marked TBA are priced by us: we&rsquo;ll text you the final total before you pay. ":""}You&rsquo;ll send your order first, then pay by Zelle. Not a toy: small parts, keep away from children under 3. By ordering you agree to our <a href="/terms" target="_blank" rel="noopener">Terms of Sale</a>.</p>`));
   const go=el(`<button class="btn">Check out</button>`),out=el(`<div class="out" hidden></div>`);
-  const order="Hi UCommitted! I'd like to order:\n"+ids.map(id=>`${cart[id]} x ${byId[id].name}${byId[id].col.id==="elective"?" ("+byId[id].col.items.join(", ")+")":""}${byId[id].col.price!=null?" - "+money(byId[id].col.price*cart[id]):" - price TBA"}`).join("\n")+`\nTotal: ${money(sum+SHIPPING)}${tba?" + items priced by you":""}`;
+  const order="Hi UCommitted! I'd like to order:\n"+ids.map(id=>`${cart[id]} x ${byId[id].name}${byId[id].col.id==="elective"?" ("+byId[id].col.items.join(", ")+")":""}${byId[id].col.price!=null?" - "+money(byId[id].col.price*cart[id]):" - price TBA"}`).join("\n")+`\nSubtotal: ${money(sum)}\nShipping: ${money(SHIPPING)}\nTotal: ${money(sum+SHIPPING)}${tba?" + items priced by you":""}`;
   // Step 1: shipping details. Step 2: the order message, now with the address in it.
   const oid="UC-"+Math.random().toString(36).slice(2,7).toUpperCase();
   const askShip=()=>{
@@ -795,7 +795,7 @@ function drawShop(){
   const g=el(`<div class="group solos"><h3>${school} bundles</h3><div class="grid"></div></div>`);
   PRODUCTS.filter(p=>p.school===school).forEach(p=>g.lastChild.append(card(p)));
   const solo=el(`<div class="group solos"><h3>${school} stickers, one at a time</h3><div class="grid"></div></div>`);
-  [0,1,5,2,3,4].forEach(i=>{
+  [0,1,5,2,3,4].sort((a,b)=>SOLO_PRICE[a]-SOLO_PRICE[b]).forEach(i=>{
     const name=SOLOS[i],key="solo:"+COLLEGES.find(c=>c[0]===school)[1]+":"+i;custom(key);const p=byId[key];
     const c=el(`<article class="card solo"><div class="pic" role="img" aria-label="${name}"></div><div class="name">${name}</div><div class="meta"><span>${[,,"About 3 in. x 2 in. (TBA, depends on design)",,"2 in. x 1 in."][i]||"1 sticker"}</span><span class="price">${priceOf(p.col)}</span></div><button class="btn ghost small">Add to cart</button></article>`);
     c.querySelector(".pic").append(soloArt(p));
