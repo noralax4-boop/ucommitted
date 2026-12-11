@@ -416,6 +416,15 @@ footer .legal{flex-basis:100%;max-width:none;font-size:12px;line-height:1.5}
       <div class="two"><label>College<input id="f-school" maxlength="60" required></label><label>Letters or words<input id="f-text" maxlength="24" placeholder="e.g. initials, class of 2031" required></label></div>
       <div class="two"><label>Bundle<select id="f-col"></select></label><label>Quantity<input id="f-qty" type="number" min="1" max="99" step="1" value="1"></label></div>
       <label>Colors and details<textarea id="f-notes" rows="3" maxlength="500" placeholder="Stone colors, bows, hearts, deadline"></textarea></label>
+      <div class="ship"><h3>Shipping info</h3>
+        <label>Full name for shipping<input id="f-sname" maxlength="80" autocomplete="name" required></label>
+        <div class="two"><label>Phone<input id="f-phone" type="tel" autocomplete="tel" placeholder="516-555-0123" required></label><label>Email<input id="f-email" type="email" autocomplete="email" placeholder="you@school.edu" required></label></div>
+        <label>Street address<input id="f-street" maxlength="120" autocomplete="address-line1" required></label>
+        <label>Apt, suite, dorm (optional)<input id="f-apt" autocomplete="address-line2"></label>
+        <div class="two"><label>City<input id="f-city" autocomplete="address-level2" required></label><label>State<input id="f-state" maxlength="2" autocomplete="address-level1" placeholder="NY" required></label></div>
+        <label>ZIP code<input id="f-zip" inputmode="numeric" maxlength="10" autocomplete="postal-code" required></label>
+        <p class="note" id="f-shipnote"></p>
+      </div>
       <div class="err" id="formErr" role="alert" hidden></div>
       <button class="btn" type="submit">Create my request</button>
     </form>
@@ -836,6 +845,9 @@ COLLEGES.slice().sort((x,y)=>x[0].localeCompare(y[0])).forEach(([name,abbr])=>{c
 
 /* Custom request */
 $("#f-col").innerHTML=COLLECTIONS.map(c=>`<option>${c.name}</option>`).join("")+"<option>Not sure yet</option>";
+$("#f-zip").oninput=()=>{const z=$("#f-zip").value.trim(),s=/^\d{5}/.test(z)?shipFor(z):null;
+  $("#f-shipnote").textContent=s!=null?"Shipping to you: "+money(s):`Shipping is ${money(SHIP_RATES.metro)} in the NY metro area, ${money(SHIP_RATES.near)} in the rest of the Northeast and ${money(SHIP_RATES.standard)} everywhere else in the U.S.`};
+$("#f-zip").oninput();
 $("#form").onsubmit=e=>{
   e.preventDefault();
   const v=id=>$("#f-"+id).value.trim(),err=$("#formErr");
@@ -843,9 +855,16 @@ $("#form").onsubmit=e=>{
   if(missing.length){err.textContent="Add "+missing.map(m=>m[1]).join(", ")+" to continue.";err.hidden=false;$("#f-"+missing[0][0]).focus();return}
   const q=Number(v("qty")||1);
   if(!Number.isInteger(q)||q<1||q>99){err.textContent="Quantity must be a whole number from 1 to 99.";err.hidden=false;$("#f-qty").focus();return}
+  const need=[["sname","a shipping name"],["phone","a phone number"],["email","an email"],["street","your street address"],["city","your city"],["state","your state"],["zip","your ZIP code"]].filter(([id])=>!v(id));
+  if(need.length){err.textContent="Add "+need.map(n=>n[1]).join(", ")+" to continue.";err.hidden=false;$("#f-"+need[0][0]).focus();return}
+  if(v("phone").replace(/\D/g,"").length<10){err.textContent="Add a phone number with area code.";err.hidden=false;$("#f-phone").focus();return}
+  if(!/^\S+@\S+\.\S+$/.test(v("email"))){err.textContent="That email doesn't look right.";err.hidden=false;$("#f-email").focus();return}
+  if(!/^[A-Za-z]{2}$/.test(v("state"))||!/^\d{5}(-\d{4})?$/.test(v("zip"))){err.textContent="Use a 2-letter state and a 5-digit ZIP code.";err.hidden=false;return}
   err.hidden=true;
-  const out=$("#reqOut");
-  copyBox(out,"Your request is ready",`Custom sticker request\nName: ${v("name")}\nInstagram: ${v("ig")}\nCollege: ${v("school")}\nText: ${v("text")}\nBundle: ${v("col")}\nQuantity: ${q}\nDetails: ${v("notes")||"none"}`);
+  const out=$("#reqOut"),oid="UC-"+Math.random().toString(36).slice(2,7).toUpperCase(),SHIPPING=shipFor(v("zip"));
+  const ship=`\n\nShipping: ${money(SHIPPING)}\nShip to:\n${v("sname")}\n${v("street")}${v("apt")?", "+v("apt"):""}\n${v("city")}, ${v("state").toUpperCase()} ${v("zip")}\nPhone: ${v("phone")}\nEmail: ${v("email")}\n\nPayment: not sent yet. Please send me my price, then I'll Zelle it to ${ZELLE} with memo ${oid} (if I don't have Zelle, I'll let you know so we can figure out another way)`;
+  const after=`<p class="pay-next"><strong>Don&rsquo;t pay yet.</strong> We&rsquo;ll reply with your price (sticker plus ${money(SHIPPING)} shipping). Once you agree, Zelle it to <strong style="white-space:nowrap">${ZELLE}</strong> and put <strong style="white-space:nowrap">${oid}</strong> in the memo so we can match it to your request.</p><p class="note"><strong>No Zelle?</strong> No problem. Say so in your message and we&rsquo;ll figure out another way for you to pay.</p>`;
+  copyBox(out,"Your request is ready",`Custom sticker request ${oid}\nName: ${v("name")}\nInstagram: ${v("ig")}\nCollege: ${v("school")}\nText: ${v("text")}\nBundle: ${v("col")}\nQuantity: ${q}\nDetails: ${v("notes")||"none"}`+ship,false,after);
   out.hidden=false;out.scrollIntoView({block:"nearest"});
 };
 
