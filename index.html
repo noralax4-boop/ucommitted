@@ -124,6 +124,7 @@ form{display:grid;gap:16px;max-width:560px}
 .note{color:var(--mute);font-size:13px}
 .out{background:var(--wash);padding:16px;display:grid;gap:12px;max-width:560px}
 #cartBody .out textarea{min-height:240px}
+.tick{display:flex;flex-direction:row;align-items:center;gap:10px;font-size:15px;font-weight:400}.tick input{width:20px;height:20px;flex:none;margin:0}
 .ship-line{font-size:15px;font-weight:400}.grand{border-top:1px solid var(--ink);padding-top:10px}
 .ship{display:grid;gap:12px;margin-top:14px}.ship h3{margin:0}.ship .two{gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.ship .err{color:#b00020;font-size:13px}
 .out textarea{min-height:170px;font-size:13px}
@@ -426,8 +427,10 @@ footer .legal{flex-basis:100%;max-width:none;font-size:12px;line-height:1.5}
         <p class="note" id="f-shipnote"></p>
       </div>
       <div class="ship"><h3>Payment</h3>
-        <p>You pay by <strong>Zelle</strong>. Don<p>We pay by <strong>Zelle</strong>. Don&rsquo;t pay yet: sincersquo;t pay yet: since every custom is different, we&rsquo;ll reply with your price (sticker plus shipping) first. Once you agree, Zelle it to <strong style="white-space:nowrap">917-414-4014</strong> with your order code in the memo. You&rsquo;ll get the code when you create your request.</p>
-        <p class="note"><strong>No Zelle?</strong> No problem. Say so in your message and we&rsquo;ll figure out another way for you to pay.</p>
+        <p>Payment is by Zelle to <strong style="white-space:nowrap">917-414-4014</strong>. Every custom is different, so we&rsquo;ll message you your price first. Once you get it, send the Zelle with your order code in the memo.</p>
+        <label class="tick"><input type="checkbox" id="f-zelle"><span>I&rsquo;ll pay by Zelle once I get my price</span></label>
+        <label class="tick"><input type="checkbox" id="f-nozelle"><span>I don&rsquo;t have Zelle</span></label>
+        <p class="note">No Zelle? Check that box and send your request anyway. We&rsquo;ll work out another way for you to pay.</p>
       </div>
       <div class="err" id="formErr" role="alert" hidden></div>
       <button class="btn" type="submit">Create my request</button>
@@ -864,10 +867,13 @@ $("#form").onsubmit=e=>{
   if(v("phone").replace(/\D/g,"").length<10){err.textContent="Add a phone number with area code.";err.hidden=false;$("#f-phone").focus();return}
   if(!/^\S+@\S+\.\S+$/.test(v("email"))){err.textContent="That email doesn't look right.";err.hidden=false;$("#f-email").focus();return}
   if(!/^[A-Za-z]{2}$/.test(v("state"))||!/^\d{5}(-\d{4})?$/.test(v("zip"))){err.textContent="Use a 2-letter state and a 5-digit ZIP code.";err.hidden=false;return}
+  const zel=$("#f-zelle").checked,noz=$("#f-nozelle").checked;
+  if(!zel&&!noz){err.textContent="Check the Zelle box, or \u201cI don\u2019t have Zelle\u201d, to continue.";err.hidden=false;$("#f-zelle").focus();return}
   err.hidden=true;
   const out=$("#reqOut"),oid="UC-"+Math.random().toString(36).slice(2,7).toUpperCase(),SHIPPING=shipFor(v("zip"));
-  const ship=`\n\nShipping: ${money(SHIPPING)}\nShip to:\n${v("sname")}\n${v("street")}${v("apt")?", "+v("apt"):""}\n${v("city")}, ${v("state").toUpperCase()} ${v("zip")}\nPhone: ${v("phone")}\nEmail: ${v("email")}\n\nPayment: not sent yet. Please send me my price, then I'll Zelle it to ${ZELLE} with memo ${oid} (if I don't have Zelle, I'll let you know so we can figure out another way)`;
-  const after=`<p class="pay-next"><strong>Don&rsquo;t pay yet.</strong> We&rsquo;ll reply with your price (sticker plus ${money(SHIPPING)} shipping). Once you agree, Zelle it to <strong style="white-space:nowrap">${ZELLE}</strong> and put <strong style="white-space:nowrap">${oid}</strong> in the memo so we can match it to your request.</p><p class="note"><strong>No Zelle?</strong> No problem. Say so in your message and we&rsquo;ll figure out another way for you to pay.</p>`;
+  const ship=`\n\nShipping: ${money(SHIPPING)}\nShip to:\n${v("sname")}\n${v("street")}${v("apt")?", "+v("apt"):""}\n${v("city")}, ${v("state").toUpperCase()} ${v("zip")}\nPhone: ${v("phone")}\nEmail: ${v("email")}\n\n${noz?"Payment: I don't have Zelle. Please send me my price and let me know another way to pay.":`Payment: please send me my price, then I'll Zelle it to ${ZELLE} with memo ${oid}`}`;
+  const after=noz?`<p class="pay-next"><strong>No Zelle, no problem.</strong> Send your request and we&rsquo;ll message you your price (sticker plus ${money(SHIPPING)} shipping) and another way to pay.</p>`
+    :`<p class="pay-next"><strong>What happens next:</strong> we&rsquo;ll message you your price (sticker plus ${money(SHIPPING)} shipping). Then Zelle it to <strong style="white-space:nowrap">${ZELLE}</strong> with <strong style="white-space:nowrap">${oid}</strong> in the memo.</p>`;
   copyBox(out,"Your request is ready",`Custom sticker request ${oid}\nName: ${v("name")}\nInstagram: ${v("ig")}\nCollege: ${v("school")}\nText: ${v("text")}\nBundle: ${v("col")}\nQuantity: ${q}\nDetails: ${v("notes")||"none"}`+ship,false,after);
   out.hidden=false;out.scrollIntoView({block:"nearest"});
 };
