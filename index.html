@@ -504,9 +504,9 @@ footer .legal{flex-basis:100%;max-width:none;font-size:12px;line-height:1.5}
 /* ===== Edit these ===== */
 const INSTAGRAM="https://www.instagram.com/ucommitted.stickers/";
 const COLLECTIONS=[
- {"id": "intro", "price": 22.99, "name": "The Intro", "items": ["Mascot (small)", "School letter (small)"], "img": "/assets/b6886f94732f.webp"},
- {"id": "minor", "price": 22.99, "name": "The Minor", "items": ["Mascot (small)", "School name (small)"], "img": "/assets/de1d31fac7be.webp"},
- {"id": "major", "price": 54.99, "name": "The Major", "items": ["Mascot (large)", "School name (large)"], "img": "/assets/925480ce51ca.webp"},
+ {"id": "intro", "price": 29.99, "name": "The Intro", "items": ["Mascot (small)", "School letter (small)"], "img": "/assets/b6886f94732f.webp"},
+ {"id": "minor", "price": 29.99, "name": "The Minor", "items": ["Mascot (small)", "School name (small)"], "img": "/assets/de1d31fac7be.webp"},
+ {"id": "major", "price": 71.49, "name": "The Major", "items": ["Mascot (large)", "School name (large)"], "img": "/assets/925480ce51ca.webp"},
  {"id": "elective", "name": "The Elective", "items": ["Any stickers you want"], "img": "/assets/8a361eaf97fe.webp"}];
 const COLLEGES=[["Clemson", "CLEM", "#F56600", "Go Tigers!", "#522D80"], ["Syracuse", "CUSE", "#D44500", "Bleed Orange", "#000E54"], ["Penn State", "PSU", "#041E42", "We Are!", "#FFFFFF"], ["Maryland", "UMD", "#E21833", "Go Terps!", "#FFD200"], ["Binghamton", "BING", "#005A43", "Go Bearcats!", "#FFFFFF"], ["Michigan", "MICH", "#00274C", "Go Blue!", "#FFCB05"], ["Florida", "UF", "#0021A5", "Go Gators!", "#FA4616"], ["Texas", "UT", "#BF5700", "Hook ’Em Horns!", "#FFFFFF"], ["Florida State", "FSU", "#782F40", "Go Noles!", "#CEB888"], ["Wisconsin", "WIS", "#C5050C", "Jump Around!", "#FFFFFF"], ["Indiana", "IU", "#990000", "Go Hoosiers!", "#FFFFFF"], ["Miami", "MIAMI", "#005030", "It’s All About the U!", "#F47321"], ["Colorado", "CU", "#000000", "Sko Buffs!", "#CFB87C"], ["Tennessee", "TENN", "#FF8200", "Go Vols!", "#FFFFFF"], ["Tulane", "TU", "#006747", "Roll Wave!", "#418FDE"], ["UCLA", "UCLA", "#2774AE", "Go Bruins!", "#FFD100"], ["USC", "USC", "#990000", "Fight On!", "#FFCC00"], ["North Carolina", "UNC", "#4B9CD3", "Go Heels!", "#FFFFFF"], ["NYU", "NYU", "#57068C", "Go Violets!", "#FFFFFF"], ["Vanderbilt", "VANDY", "#866D4B", "Anchor Down!", "#000000"], ["Alabama", "BAMA", "#9E1B32", "Roll Tide!", "#FFFFFF"], ["ASU", "ASU", "#8C1D40", "Forks Up!", "#FFC627"], ["Wake Forest", "WAKE", "#000000", "Go Deacs!", "#9E7E38"], ["Delaware", "UD", "#00539F", "Go Blue Hens!", "#FFD200"], ["Georgia", "UGA", "#BA0C2F", "Go Dawgs!", "#000000"], ["Boston College", "BC", "#8A100B", "Go Eagles!", "#B29D6C"], ["Tampa", "UTAMPA", "#C8102E", "Go Spartans!", "#000000"], ["Emory", "EMORY", "#012169", "Go Eagles!", "#F2A900"], ["Rutgers", "RU", "#CC0033", "Go Scarlet Knights!", "#FFFFFF"], ["Duke", "DUKE", "#00539B", "Go Duke!", "#FFFFFF"], ["Lehigh", "LEHIGH", "#653818", "Go Lehigh!", "#FFFFFF"]];
 /* ====================== */
@@ -642,7 +642,7 @@ const CHOICES=["Mascot (large)","School name (large)","Mascot (small)","School n
 // single stickers: the five bundle stickers plus a large school letter that is sold on its own
 const SOLOS=[...CHOICES,"School letter (large)"];
 // single-sticker prices by SOLOS index; the rest are still to be announced
-const SOLO_PRICE={0:34.99,1:26.49,2:11.99,3:11.99,4:11.99,5:23.99};
+const SOLO_PRICE={0:45.49,1:34.49,2:15.99,3:15.99,4:15.99,5:31.49};
 // The Elective costs the single-sticker prices of whatever is picked, added together
 const pickPrice=counts=>counts.reduce((t,n,i)=>t+Math.round(SOLO_PRICE[i]*100)*n,0)/100;
 const pickItems=counts=>counts.map((n,i)=>n>0?n+" x "+CHOICES[i]:"").filter(Boolean);
