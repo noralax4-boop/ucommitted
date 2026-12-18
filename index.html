@@ -686,7 +686,7 @@ function shipFor(zip){const p=parseInt(String(zip).slice(0,3),10);if(isNaN(p))re
   return SHIP_RATES.standard}
 function copyBox(box,title,message,viaText,after=""){
   const how=viaText?`It hasn't been sent yet. Copy it, then text it to <strong style="white-space:nowrap">${ORDER_PHONE}</strong>.`:`It hasn't been sent yet. Copy it, then paste it into an Instagram DM to us.`;
-  const link=viaText?`<a class="btn ghost" href="sms:${ORDER_PHONE.replace(/-/g,"")}?&body=${encodeURIComponent(message)}">Text ${ORDER_PHONE}</a><a class="btn ghost" target="_blank" rel="noopener" href="${INSTAGRAM}">Or DM on Instagram</a>`:`<a class="btn ghost" target="_blank" rel="noopener" href="${INSTAGRAM}">Open Instagram</a>`;
+  const link=viaText?`<a class="btn ghost" href="sms:${ORDER_PHONE.replace(/-/g,"")}?&body=${encodeURIComponent(message)}">Text ${ORDER_PHONE}</a>${/review/i.test(title)?`<a class="btn ghost" target="_blank" rel="noopener" href="${INSTAGRAM}">Or DM on Instagram</a>`:""}`:`<a class="btn ghost" target="_blank" rel="noopener" href="${INSTAGRAM}">Open Instagram</a>`;
   box.innerHTML=`<h3>${title}</h3><p>${how}</p><textarea readonly aria-label="Message to copy"></textarea><div class="row"><button type="button" class="btn">Copy message</button>${link}</div>${after}`;
   const ta=box.querySelector("textarea"),b=box.querySelector("button");ta.value=message;
   b.onclick=()=>{const manual=()=>{ta.select();b.textContent="Selected, now copy"};
